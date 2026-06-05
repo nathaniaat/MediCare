@@ -1,0 +1,689 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MediCare – Patient Checkup</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .patient-info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-bottom: 1px solid var(--border);
+        font-size: 13px;
+      }
+      .patient-info-row:last-child {
+        border-bottom: none;
+      }
+      .patient-info-row .label {
+        color: var(--text-secondary);
+        font-weight: 500;
+      }
+      .patient-info-row .val {
+        font-weight: 600;
+        text-align: right;
+      }
+      .vital-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .vital-box {
+        background: var(--gray-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 12px 14px;
+      }
+      .vital-label {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        margin-bottom: 6px;
+      }
+      .vital-input-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .vital-unit {
+        font-size: 12px;
+        color: var(--text-muted);
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+      .med-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .med-row:last-child {
+        border-bottom: none;
+      }
+      .del-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--red-bg);
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .del-btn svg {
+        width: 14px;
+        height: 14px;
+        color: var(--red);
+      }
+      .breadcrumb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-bottom: 16px;
+      }
+      .breadcrumb a {
+        color: var(--blue);
+        text-decoration: none;
+      }
+      .breadcrumb svg {
+        width: 14px;
+        height: 14px;
+      }
+      .page-layout {
+        display: grid;
+        grid-template-columns: 300px 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      @media (max-width: 900px) {
+        .page-layout {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar-overlay" onclick="closeSidebar()"></div>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-name">MediCare</div>
+          <div class="brand-sub">Management Portal</div>
+        </div>
+        <nav class="sidebar-nav">
+          <a class="nav-item" href="doctor-dashboard.html">
+            <svg
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            Dashboard
+          </a>
+          <a class="nav-item" href="doctor-appointments.html">
+            <svg
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            Appointments
+          </a>
+          <a class="nav-item active" href="doctor-records.html">
+            <svg
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
+            </svg>
+            Records
+          </a>
+          <a class="nav-item" href="doctor-profile.html">
+            <svg
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+              />
+            </svg>
+            Profile
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <a class="nav-item" href="login.html">
+            <svg
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+              />
+            </svg>
+            Logout
+          </a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="hamburger" id="hamburger">
+              <span></span><span></span><span></span>
+            </button>
+            <div class="input-group" style="width: 280px">
+              <span class="input-icon"
+                ><svg
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="M21 21l-4.35-4.35" /></svg
+              ></span>
+              <input
+                class="form-input"
+                type="text"
+                placeholder="Search ID or Name..."
+              />
+            </div>
+          </div>
+          <div class="topbar-right">
+            <div class="icon-btn">
+              <svg
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                />
+              </svg>
+            </div>
+            <div class="avatar">DJ</div>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <div class="breadcrumb">
+            <a href="#">Records</a>
+            <svg
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 5l7 7-7 7"
+              />
+            </svg>
+            <span>Patient Checkup Details</span>
+          </div>
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: space-between;
+              margin-bottom: 20px;
+            "
+          >
+            <h1 style="font-size: 22px; font-weight: 700">
+              Patient Checkup Details
+            </h1>
+            <span
+              class="badge badge-green"
+              style="font-size: 12px; padding: 5px 12px"
+              ><span class="badge-dot-indicator"></span> Status: Finished</span
+            >
+          </div>
+
+          <div class="page-layout">
+            <!-- Left: Patient info -->
+            <div style="display: flex; flex-direction: column; gap: 16px">
+              <div class="card">
+                <div class="card-body">
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 14px;
+                      margin-bottom: 16px;
+                    "
+                  >
+                    <div
+                      style="
+                        width: 52px;
+                        height: 52px;
+                        border-radius: 12px;
+                        background: var(--blue);
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                      "
+                    >
+                      <svg
+                        width="26"
+                        height="26"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="white"
+                        stroke-width="2"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                        />
+                      </svg>
+                    </div>
+                    <div>
+                      <div style="font-size: 16px; font-weight: 700">
+                        Ahmad Subarjo
+                      </div>
+                      <div
+                        style="font-size: 12px; color: var(--text-secondary)"
+                      >
+                        ID: MC-8812
+                      </div>
+                    </div>
+                  </div>
+                  <hr class="divider" style="margin-bottom: 12px" />
+                  <div class="patient-info-row">
+                    <span class="label">Age</span
+                    ><span class="val">45 y.o</span>
+                  </div>
+                  <div class="patient-info-row">
+                    <span class="label">Gender</span
+                    ><span class="val">Male</span>
+                  </div>
+                  <div class="patient-info-row">
+                    <span class="label">Blood Type</span
+                    ><span class="val">O+</span>
+                  </div>
+                  <div class="patient-info-row">
+                    <span class="label">Allergies</span
+                    ><span class="val"
+                      ><span class="badge badge-red">Penicillin</span></span
+                    >
+                  </div>
+                  <button
+                    class="btn btn-outline btn-sm btn-full"
+                    style="margin-top: 14px"
+                  >
+                    <svg
+                      width="14"
+                      height="14"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                      />
+                    </svg>
+                    See Medical Records
+                  </button>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-body">
+                  <div
+                    style="
+                      font-size: 13px;
+                      font-weight: 700;
+                      margin-bottom: 10px;
+                    "
+                  >
+                    Additional Information
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 8px">
+                    <div
+                      style="
+                        display: flex;
+                        gap: 10px;
+                        font-size: 12px;
+                        color: var(--text-secondary);
+                      "
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="var(--blue)"
+                        stroke-width="2"
+                        style="flex-shrink: 0; margin-top: 1px"
+                      >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 8v4m0 4h.01" />
+                      </svg>
+                      The last checkup was 3 months ago with complaints of mild
+                      hypertension.
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        gap: 10px;
+                        font-size: 12px;
+                        color: var(--text-secondary);
+                      "
+                    >
+                      <svg
+                        width="16"
+                        height="16"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="var(--blue)"
+                        stroke-width="2"
+                        style="flex-shrink: 0; margin-top: 1px"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                        />
+                      </svg>
+                      Blood pressure tends to decline steadily.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Checkup form -->
+            <div style="display: flex; flex-direction: column; gap: 16px">
+              <div class="card">
+                <div class="card-header">
+                  <div style="display: flex; align-items: center; gap: 8px">
+                    <svg
+                      width="18"
+                      height="18"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="var(--blue)"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
+                      />
+                    </svg>
+                    <span class="card-title" style="color: var(--blue)"
+                      >Physical Checkup</span
+                    >
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="vital-grid mb-4">
+                    <div class="vital-box">
+                      <div class="vital-label">Temp (°C)</div>
+                      <div class="vital-input-wrap">
+                        <input
+                          class="form-input"
+                          type="text"
+                          value="36.5"
+                          style="flex: 1"
+                        />
+                        <span class="vital-unit">°C</span>
+                      </div>
+                    </div>
+                    <div class="vital-box">
+                      <div class="vital-label">Blood Pressure (mmHg)</div>
+                      <div class="vital-input-wrap">
+                        <input
+                          class="form-input"
+                          type="text"
+                          value="120/80"
+                          style="flex: 1"
+                        />
+                        <span class="vital-unit">mmHg</span>
+                      </div>
+                    </div>
+                    <div class="vital-box">
+                      <div class="vital-label">Heart Rate (bpm)</div>
+                      <div class="vital-input-wrap">
+                        <input
+                          class="form-input"
+                          type="text"
+                          value="80"
+                          style="flex: 1"
+                        />
+                        <span class="vital-unit">bpm</span>
+                      </div>
+                    </div>
+                    <div class="vital-box">
+                      <div class="vital-label">Weight (kg)</div>
+                      <div class="vital-input-wrap">
+                        <input
+                          class="form-input"
+                          type="text"
+                          value="70"
+                          style="flex: 1"
+                        />
+                        <span class="vital-unit">kg</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Diagnosis</label>
+                    <textarea
+                      class="form-textarea"
+                      placeholder="Input checkup diagnosis..."
+                    ></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <textarea
+                      class="form-textarea"
+                      placeholder="Add notes or specific instructions..."
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Prescription -->
+              <div class="card">
+                <div class="card-header">
+                  <div style="display: flex; align-items: center; gap: 8px">
+                    <svg
+                      width="18"
+                      height="18"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="var(--text-secondary)"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
+                      />
+                    </svg>
+                    <span class="card-title">Prescription</span>
+                  </div>
+                  <button class="btn btn-primary btn-sm" style="opacity: 0.6">
+                    <svg
+                      width="14"
+                      height="14"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                      stroke-width="2.5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 4v16m8-8H4"
+                      />
+                    </svg>
+                    Add Medicine
+                  </button>
+                </div>
+                <div class="card-body">
+                  <div
+                    style="
+                      display: grid;
+                      grid-template-columns: 1fr 100px 130px 36px;
+                      gap: 10px;
+                      margin-bottom: 10px;
+                      align-items: end;
+                    "
+                  >
+                    <div>
+                      <div class="form-label">Medicine Name</div>
+                      <input
+                        class="form-input"
+                        type="text"
+                        value="Amlodipine 5mg"
+                      />
+                    </div>
+                    <div>
+                      <div class="form-label">Quantity</div>
+                      <input class="form-input" type="text" value="10" />
+                    </div>
+                    <div>
+                      <div class="form-label">Dosage</div>
+                      <select class="form-select">
+                        <option>1x1</option>
+                        <option>1x2</option>
+                        <option>2x1</option>
+                        <option>3x1</option>
+                      </select>
+                    </div>
+                    <button class="del-btn" style="margin-bottom: 1px">
+                      <svg
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        stroke="currentColor"
+                        stroke-width="2"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                  <!-- Pharmacy -->
+                  <div
+                    style="
+                      display: flex;
+                      align-items: center;
+                      gap: 12px;
+                      padding: 12px 14px;
+                      background: var(--gray-bg);
+                      border: 1px solid var(--border);
+                      border-radius: var(--radius-md);
+                    "
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="var(--text-muted)"
+                      stroke-width="2"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"
+                      />
+                    </svg>
+                    <div style="flex: 1">
+                      <div style="font-size: 12px; font-weight: 700">
+                        Referral Pharmacy
+                      </div>
+                      <div
+                        style="font-size: 12px; color: var(--text-secondary)"
+                      >
+                        Apotek Kimia Farma – Jl. Sudirman No. 45
+                      </div>
+                    </div>
+                    <span
+                      style="
+                        font-size: 12px;
+                        color: var(--text-muted);
+                        cursor: pointer;
+                      "
+                      >Change Pharmacy</span
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <!-- Actions -->
+              <div style="display: flex; justify-content: flex-end; gap: 10px">
+                <button class="btn btn-ghost">Cancel</button>
+                <button class="btn btn-primary">
+                  <svg
+                    width="16"
+                    height="16"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+                    />
+                  </svg>
+                  Save Changes
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="app.js"></script>
+    <script>
+      function closeSidebar() {
+        document.querySelector(".sidebar").classList.remove("open");
+        document.querySelector(".sidebar-overlay").classList.remove("show");
+      }
+    </script>
+  </body>
+</html>

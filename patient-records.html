@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MediCare – Medical Records</title>
+<link rel="stylesheet" href="style.css">
+<style>
+.records-topbar { display:flex; gap:16px; align-items:center; padding:12px 0; border-bottom:1px solid var(--border); margin-bottom:24px; flex-wrap:wrap; }
+.records-search { position:relative; flex:1; min-width:200px; }
+.records-search input { padding-left:36px; }
+.records-search svg { position:absolute; left:11px; top:50%; transform:translateY(-50%); width:16px; height:16px; color:var(--text-muted); }
+.vitals-row { display:grid; grid-template-columns:1fr 1fr 1.5fr; gap:16px; margin-bottom:24px; }
+.vital-card { background:white; border:1px solid var(--border); border-radius:var(--radius-lg); padding:18px 20px; }
+.vital-label-sm { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted); display:flex; align-items:center; gap:6px; margin-bottom:4px; }
+.vital-label-sm svg { width:14px; height:14px; }
+.vital-ts { font-size:11px; color:var(--text-muted); }
+.vital-big { font-size:28px; font-weight:700; color:var(--text-primary); margin:4px 0; }
+.vital-unit { font-size:13px; font-weight:400; color:var(--text-secondary); }
+.vital-trend { font-size:12px; font-weight:600; color:var(--green); display:flex; align-items:center; gap:4px; }
+.vital-trend svg { width:14px; height:14px; }
+.results-card { background:var(--blue); border-radius:var(--radius-lg); padding:18px 20px; color:white; display:flex; flex-direction:column; justify-content:space-between; }
+.results-label { font-size:11px; font-weight:600; opacity:.75; }
+.results-title { font-size:15px; font-weight:700; margin:6px 0 2px; }
+.results-sub { font-size:12px; opacity:.8; margin-bottom:14px; }
+.results-btns { display:flex; gap:8px; flex-wrap:wrap; }
+.btn-white-sm { background:white; color:var(--blue); border:none; padding:6px 14px; border-radius:var(--radius-md); font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; transition:opacity .15s; }
+.btn-white-sm:hover { opacity:.9; }
+.btn-outline-white-sm { background:transparent; color:white; border:1.5px solid rgba(255,255,255,.5); padding:6px 14px; border-radius:var(--radius-md); font-size:12px; font-weight:700; cursor:pointer; font-family:inherit; transition:background .15s; }
+.btn-outline-white-sm:hover { background:rgba(255,255,255,.1); }
+.visit-row { display:flex; align-items:center; gap:14px; padding:14px 20px; border-bottom:1px solid var(--border); cursor:pointer; transition:background .15s; }
+.visit-row:last-child { border-bottom:none; }
+.visit-row:hover { background:var(--gray-bg); }
+.visit-avatar { width:40px; height:40px; border-radius:50%; background:var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.visit-avatar svg { width:20px; height:20px; color:var(--text-muted); }
+.visit-doc { font-size:14px; font-weight:700; }
+.visit-spec { font-size:12px; color:var(--text-secondary); margin-top:1px; }
+.visit-date { font-size:13px; color:var(--text-primary); font-weight:500; }
+.visit-reason { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+.visit-arrow { margin-left:auto; color:var(--text-muted); }
+.visit-arrow svg { width:16px; height:16px; }
+.pagination-row { display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border-top:1px solid var(--border); }
+.pg-info { font-size:13px; color:var(--text-secondary); }
+</style>
+</head>
+<body>
+<div class="sidebar-overlay" onclick="closeSidebar()"></div>
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><div class="brand-name">MediCare</div><div class="brand-sub">Management Portal</div></div>
+    <nav class="sidebar-nav">
+      <a class="nav-item" href="patient-dashboard.html"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard</a>
+      <a class="nav-item" href="patient-appointments.html"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>Appointments</a>
+      <a class="nav-item active" href="patient-records.html"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>Records</a>
+      <a class="nav-item" href="patient-profile.html"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>Profile</a>
+    </nav>
+    <div class="sidebar-footer"><a class="nav-item" href="login.html"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>Logout</a></div>
+  </aside>
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="hamburger" onclick="openSidebar()"><span></span><span></span><span></span></button>
+        <div style="display:flex;gap:16px;align-items:center" class="hide-mobile">
+          <span style="font-size:13px;color:var(--text-secondary)">Services</span>
+          <span style="font-size:13px;color:var(--text-secondary)">Doctors</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="records-search" style="max-width:220px">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input class="form-input" placeholder="Search records..." style="height:36px;font-size:12px">
+        </div>
+        <div class="icon-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg><span class="badge-dot"></span></div>
+        <div class="avatar">SM</div>
+      </div>
+    </header>
+    <main class="page-content">
+      <div class="page-header">
+        <h1>Medical Records</h1>
+        <p>Manage and track your health history in one central location.</p>
+      </div>
+
+      <div class="vitals-row">
+        <div class="vital-card">
+          <div class="vital-label-sm" style="color:var(--red)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg> Heart Rate <span class="vital-ts">Last measured: 2h ago</span></div>
+          <div class="vital-big">72 <span class="vital-unit">bpm</span></div>
+          <div class="vital-trend"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/></svg> -2 bpm from yesterday</div>
+        </div>
+        <div class="vital-card">
+          <div class="vital-label-sm" style="color:var(--blue)"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg> Blood Pressure <span class="vital-ts">Last measured: Today</span></div>
+          <div class="vital-big">118/76 <span class="vital-unit">mmHg</span></div>
+          <div style="display:flex;align-items:center;gap:5px"><svg style="width:14px;height:14px;color:var(--green)" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span style="font-size:12px;font-weight:600;color:var(--green)">Normal Range</span></div>
+        </div>
+        <div class="results-card">
+          <div>
+            <div class="results-label">ANNUAL PHYSICAL RESULTS</div>
+            <div class="results-title">Dr. Elena Rodriguez</div>
+            <div class="results-sub">June 12, 2024</div>
+          </div>
+          <div class="results-btns">
+            <button class="btn-white-sm">Download PDF</button>
+            <button class="btn-outline-white-sm">View Summary</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Past Visits</span>
+          <div class="icon-btn"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg></div>
+        </div>
+        <div class="visit-row">
+          <div class="visit-avatar"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
+          <div style="flex:1"><div class="visit-doc">Dr. Julian</div><div class="visit-spec">Cardiology</div></div>
+          <div><div class="visit-date">Oct 24, 2024</div><div class="visit-reason">Routine Checkup</div></div>
+          <span class="badge badge-green">Completed</span>
+          <div class="visit-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></div>
+        </div>
+        <div class="visit-row">
+          <div class="visit-avatar"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
+          <div style="flex:1"><div class="visit-doc">Dr. Elena Rodriguez</div><div class="visit-spec">Internal Medicine</div></div>
+          <div><div class="visit-date">Aug 15, 2024</div><div class="visit-reason">Follow-up: Blood Work</div></div>
+          <span class="badge badge-green">Completed</span>
+          <div class="visit-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></div>
+        </div>
+        <div class="visit-row">
+          <div class="visit-avatar"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
+          <div style="flex:1"><div class="visit-doc">City Urgent Care</div><div class="visit-spec">Emergency</div></div>
+          <div><div class="visit-date">May 02, 2024</div><div class="visit-reason">Seasonal Flu Symptoms</div></div>
+          <span class="badge badge-amber">Pending Results</span>
+          <div class="visit-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></div>
+        </div>
+        <div class="visit-row">
+          <div class="visit-avatar"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div>
+          <div style="flex:1"><div class="visit-doc">Dr. Robert Chen</div><div class="visit-spec">General Practice</div></div>
+          <div><div class="visit-date">Feb 11, 2024</div><div class="visit-reason">Stress Test</div></div>
+          <span class="badge badge-green">Completed</span>
+          <div class="visit-arrow"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></div>
+        </div>
+        <div class="pagination-row">
+          <span class="pg-info">Showing 4 of 24 visits</span>
+          <div class="pagination">
+            <div class="page-btn icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg></div>
+            <div class="page-btn active">1</div>
+            <div class="page-btn">2</div>
+            <div class="page-btn">3</div>
+            <div class="page-btn">...</div>
+            <div class="page-btn">6</div>
+            <div class="page-btn icon"><svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="dash-footer"><span>© 2024 MediCare. Precision healthcare for all.</span><div class="dash-footer-links"><a href="#">Privacy Policy</a><a href="#">Terms of Service</a><a href="#">Contact Support</a></div></footer>
+  </div>
+</div>
+<style>@media(max-width:768px){.vitals-row{grid-template-columns:1fr!important}.visit-row{flex-wrap:wrap}}</style>
+<script>function openSidebar(){document.querySelector('.sidebar').classList.add('open');document.querySelector('.sidebar-overlay').classList.add('show');}function closeSidebar(){document.querySelector('.sidebar').classList.remove('open');document.querySelector('.sidebar-overlay').classList.remove('show');}</script>
+</body>
+</html>

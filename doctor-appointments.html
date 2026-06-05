@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>MediCare – Doctor Schedule</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .shift-row {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--border);
+        transition: background 0.15s;
+      }
+      .shift-row:last-child {
+        border-bottom: none;
+      }
+      .shift-row:hover {
+        background: var(--gray-bg);
+      }
+      .shift-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: var(--blue-light);
+        border: 1px solid var(--blue-mid);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .shift-icon svg {
+        width: 20px;
+        height: 20px;
+        color: var(--blue);
+      }
+      .shift-day {
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .shift-type {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-top: 2px;
+      }
+      .shift-time {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        min-width: 130px;
+      }
+      .shift-time svg {
+        width: 14px;
+        height: 14px;
+        color: var(--text-muted);
+      }
+      .cap-label {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-muted);
+        margin-bottom: 4px;
+      }
+      .cap-val {
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      .cap-wrap {
+        min-width: 160px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar-overlay" onclick="closeSidebar()"></div>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-name">MediCare</div>
+          <div class="brand-sub">Management Portal</div>
+        </div>
+        <nav class="sidebar-nav">
+          <a class="nav-item" href="doctor-dashboard.html">
+            <svg
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <rect x="14" y="14" width="7" height="7" rx="1" />
+            </svg>
+            Dashboard
+          </a>
+          <a class="nav-item active" href="doctor-appointments.html">
+            <svg
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            Appointments
+          </a>
+          <a class="nav-item" href="doctor-records.html">
+            <svg
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              />
+            </svg>
+            Records
+          </a>
+          <a class="nav-item" href="doctor-profile.html">
+            <svg
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+              />
+            </svg>
+            Profile
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <a class="nav-item" href="login.html">
+            <svg
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+              />
+            </svg>
+            Logout
+          </a>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button class="hamburger" id="hamburger">
+              <span></span><span></span><span></span>
+            </button>
+            <span class="topbar-title">Appointments</span>
+          </div>
+          <div class="topbar-right">
+            <div class="icon-btn">
+              <svg
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <path
+                  d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
+                />
+              </svg>
+            </div>
+            <div class="avatar">DJ</div>
+          </div>
+        </header>
+
+        <div class="page-content">
+          <div class="page-header">
+            <h1>Appointments</h1>
+            <p>Doctor's Practice Sessions &amp; Schedule</p>
+          </div>
+
+          <!-- Stat cards -->
+          <div class="grid-4 mb-6">
+            <div class="stat-card">
+              <div class="stat-label">Total Sessions</div>
+              <div class="stat-val">24</div>
+              <div class="stat-sub">
+                <svg
+                  width="12"
+                  height="12"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="var(--green)"
+                  stroke-width="2.5"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"
+                  />
+                </svg>
+                This Month
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Patients Today</div>
+              <div class="stat-val">18</div>
+              <div class="stat-sub">
+                <svg
+                  width="12"
+                  height="12"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                </svg>
+                Across 3 sessions
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Fill Rate</div>
+              <div class="stat-val">92%</div>
+              <div class="progress-bar" style="margin-top: 8px">
+                <div class="progress-fill" style="width: 92%"></div>
+              </div>
+            </div>
+            <div class="stat-card blue">
+              <div class="stat-label">Next Session</div>
+              <div class="stat-val" style="font-size: 20px; margin-top: 8px">
+                Today, 14:00
+              </div>
+              <button
+                class="btn btn-outline btn-sm"
+                style="
+                  margin-top: 10px;
+                  background: white;
+                  color: var(--blue);
+                  border-color: white;
+                "
+              >
+                Quick Start
+              </button>
+            </div>
+          </div>
+
+          <!-- Schedule -->
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Weekly Practice Schedule</span>
+              <div style="display: flex; gap: 8px">
+                <button class="btn btn-ghost btn-sm">
+                  <svg
+                    width="14"
+                    height="14"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M3 4a1 1 0 011-1h16a1 1 0 010 2H4a1 1 0 01-1-1zm3 4a1 1 0 011-1h10a1 1 0 010 2H7a1 1 0 01-1-1zm4 4a1 1 0 011-1h4a1 1 0 010 2h-4a1 1 0 01-1-1z"
+                    />
+                  </svg>
+                  Filter
+                </button>
+                <button
+                  class="btn btn-primary btn-sm"
+                  style="opacity: 0.5; cursor: not-allowed"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    stroke-width="2.5"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M12 4v16m8-8H4"
+                    />
+                  </svg>
+                  Add Session
+                </button>
+              </div>
+            </div>
+
+            <div class="shift-row">
+              <div class="shift-icon">
+                <svg
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+              </div>
+              <div style="flex: 1">
+                <div class="shift-day">Monday</div>
+                <div class="shift-type">Regular Shift</div>
+              </div>
+              <div class="shift-time">
+                <svg
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6v6l4 2" />
+                </svg>
+                08:00 – 12:00
+              </div>
+              <div class="cap-wrap">
+                <div class="cap-label">Capacity</div>
+                <div class="cap-val">12 / 15 Slots</div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width: 80%"></div>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm">
+                <svg
+                  width="14"
+                  height="14"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                </svg>
+                View Patients
+              </button>
+            </div>
+
+            <div class="shift-row">
+              <div class="shift-icon" style="background: var(--border)">
+                <svg
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="var(--text-secondary)"
+                  stroke-width="2"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+              </div>
+              <div style="flex: 1">
+                <div class="shift-day">Wednesday</div>
+                <div class="shift-type">Evening Shift</div>
+              </div>
+              <div class="shift-time">
+                <svg
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6v6l4 2" />
+                </svg>
+                16:00 – 20:00
+              </div>
+              <div class="cap-wrap">
+                <div class="cap-label">Capacity</div>
+                <div class="cap-val">15 / 15 Slots</div>
+                <div class="progress-bar">
+                  <div class="progress-fill full" style="width: 100%"></div>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm">
+                <svg
+                  width="14"
+                  height="14"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                </svg>
+                View Patients
+              </button>
+            </div>
+
+            <div class="shift-row">
+              <div class="shift-icon">
+                <svg
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <path d="M16 2v4M8 2v4M3 10h18" />
+                </svg>
+              </div>
+              <div style="flex: 1">
+                <div class="shift-day">Friday</div>
+                <div class="shift-type">Morning Shift</div>
+              </div>
+              <div class="shift-time">
+                <svg
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6v6l4 2" />
+                </svg>
+                08:00 – 12:00
+              </div>
+              <div class="cap-wrap">
+                <div class="cap-label">Capacity</div>
+                <div class="cap-val">6 / 15 Slots</div>
+                <div class="progress-bar">
+                  <div
+                    class="progress-fill"
+                    style="width: 40%; background: var(--green)"
+                  ></div>
+                </div>
+              </div>
+              <button class="btn btn-ghost btn-sm">
+                <svg
+                  width="14"
+                  height="14"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                </svg>
+                View Patients
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <footer class="dash-footer">
+          <span>© 2024 MediCare. Precision healthcare for all.</span>
+          <div class="dash-footer-links">
+            <a href="#">Privacy Policy</a>
+            <a href="#">Support</a>
+          </div>
+        </footer>
+      </div>
+    </div>
+    <script src="app.js"></script>
+    <script>
+      function closeSidebar() {
+        document.querySelector(".sidebar").classList.remove("open");
+        document.querySelector(".sidebar-overlay").classList.remove("show");
+      }
+    </script>
+  </body>
+</html>
